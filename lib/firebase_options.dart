@@ -17,10 +17,7 @@ import 'package:flutter/foundation.dart'
 class DefaultFirebaseOptions {
   static FirebaseOptions get currentPlatform {
     if (kIsWeb) {
-      throw UnsupportedError(
-        'DefaultFirebaseOptions have not been configured for web - '
-        'you can reconfigure this by running the FlutterFire CLI again.',
-      );
+      return web;
     }
     switch (defaultTargetPlatform) {
       case TargetPlatform.android:
@@ -56,7 +53,6 @@ class DefaultFirebaseOptions {
     projectId: 'acecoach-2b84f',
     storageBucket: 'acecoach-2b84f.firebasestorage.app',
   );
-
   static const FirebaseOptions ios = FirebaseOptions(
     apiKey: 'AIzaSyASgQ81x_eroKSLUKdH1ZvrlbPgaLasOzA',
     appId: '1:390371365312:ios:a1b99f9e8606dd26063825',
@@ -64,5 +60,13 @@ class DefaultFirebaseOptions {
     projectId: 'acecoach-2b84f',
     storageBucket: 'acecoach-2b84f.firebasestorage.app',
     iosBundleId: 'com.gayya.acecoach',
+  );
+  static const FirebaseOptions web = FirebaseOptions(
+    apiKey: 'AIzaSyCrnbZx3DH4-nRho5_xAGb5QK7q7VkklR8',
+    appId: '1:390371365312:web:98d06bfca6cd5539063825',
+    messagingSenderId: '390371365312',
+    projectId: 'acecoach-2b84f',
+    authDomain: 'acecoach-2b84f.firebaseapp.com',
+    storageBucket: 'acecoach-2b84f.firebasestorage.app',
   );
 }
