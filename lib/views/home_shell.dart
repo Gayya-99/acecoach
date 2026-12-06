@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 
 import '../controllers/auth_controller.dart';
 import 'drills/drill_library_screen.dart';
+import 'practice/practice_log_screen.dart';
 import 'profile_screen.dart';
 
 /// Main app frame with the bottom navigation bar.
@@ -26,7 +27,7 @@ class _HomeShellState extends State<HomeShell> {
     final pages = [
       _Placeholder(icon: Icons.dashboard_outlined, text: 'Hi $name! Your dashboard is coming soon.'),
       const DrillLibraryScreen(),
-      const _Placeholder(icon: Icons.edit_note, text: 'Practice log coming soon'),
+      const PracticeLogScreen(),
       const _Placeholder(icon: Icons.calendar_month_outlined, text: 'Training plans coming soon'),
       const ProfileScreen(),
     ];

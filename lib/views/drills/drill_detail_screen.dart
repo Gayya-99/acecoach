@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import '../../controllers/drill_controller.dart';
 import '../../models/drill.dart';
 import '../../widgets/skill_widgets.dart';
+import '../practice/session_form_screen.dart';
 
 /// Full drill: description, numbered steps, coaching tips and equipment.
 class DrillDetailScreen extends StatelessWidget {
@@ -22,6 +23,21 @@ class DrillDetailScreen extends StatelessWidget {
     }
     return Scaffold(
       appBar: AppBar(title: Text(drill.skill.label)),
+      bottomNavigationBar: SafeArea(
+        minimum: const EdgeInsets.fromLTRB(16, 8, 16, 12),
+        child: FilledButton.icon(
+          icon: const Icon(Icons.edit_note),
+          label: const Text('Log this drill'),
+          onPressed: () async {
+            final message = await Navigator.of(context).push<String>(
+              MaterialPageRoute(builder: (_) => SessionFormScreen(initialDrill: drill)),
+            );
+            if (message != null && context.mounted) {
+              ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(message)));
+            }
+          },
+        ),
+      ),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(16, 4, 16, 32),
         children: [
