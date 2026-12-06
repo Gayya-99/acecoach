@@ -1,0 +1,11 @@
+{
+  "name": "acecoach-seed",
+  "private": true,
+  "description": "Uploads the AceCoach drill library and quiz questions to Firestore",
+  "scripts": {
+    "seed": "node seed.js"
+  },
+  "dependencies": {
+    "firebase-admin": "^13.0.0"
+  }
+}
