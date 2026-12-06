@@ -92,3 +92,39 @@ class EmptyState extends StatelessWidget {
     );
   }
 }
+
+/// Horizontal row of chips: "All skills" plus one chip per skill.
+/// Scrolls sideways so it never overflows on small phones.
+class SkillFilterBar extends StatelessWidget {
+  const SkillFilterBar({super.key, required this.selected, required this.onChanged});
+
+  final Skill? selected;
+  final ValueChanged<Skill?> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    Widget chip(String label, bool isSelected, VoidCallback onTap, {IconData? icon, Color? color}) => Padding(
+          padding: const EdgeInsets.only(right: 8),
+          child: FilterChip(
+            label: Text(label),
+            avatar: icon == null ? null : Icon(icon, size: 18, color: isSelected ? null : color),
+            selected: isSelected,
+            showCheckmark: false,
+            onSelected: (_) => onTap(),
+          ),
+        );
+
+    return SizedBox(
+      height: 44,
+      child: ListView(
+        scrollDirection: Axis.horizontal,
+        padding: const EdgeInsets.symmetric(horizontal: 16),
+        children: [
+          chip('All skills', selected == null, () => onChanged(null)),
+          for (final s in Skill.values)
+            chip(s.label, selected == s, () => onChanged(selected == s ? null : s), icon: s.icon, color: s.color),
+        ],
+      ),
+    );
+  }
+}

@@ -5,7 +5,9 @@ import 'package:provider/provider.dart';
 
 import 'controllers/auth_controller.dart';
 import 'controllers/drill_controller.dart';
+import 'controllers/session_controller.dart';
 import 'firebase_options.dart';
+import 'services/app_messenger.dart';
 import 'utils/app_theme.dart';
 import 'views/auth/auth_gate.dart';
 
@@ -40,9 +42,14 @@ class AceCoachApp extends StatelessWidget {
           create: (_) => DrillController(),
           update: (_, auth, drills) => drills!..bindUser(auth.uid),
         ),
+        ChangeNotifierProxyProvider<AuthController, SessionController>(
+          create: (_) => SessionController(),
+          update: (_, auth, sessions) => sessions!..bindUser(auth.uid),
+        ),
       ],
       child: MaterialApp(
         title: 'AceCoach',
+        scaffoldMessengerKey: AppMessenger.key,
         debugShowCheckedModeBanner: false,
         theme: AppTheme.light(),
         darkTheme: AppTheme.dark(),

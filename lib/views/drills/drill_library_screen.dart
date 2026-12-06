@@ -56,29 +56,7 @@ class _DrillLibraryScreenState extends State<DrillLibraryScreen> {
             ),
           ),
         ),
-        // Skill filter: one chip per skill, scrolls sideways on small screens.
-        SizedBox(
-          height: 44,
-          child: ListView(
-            scrollDirection: Axis.horizontal,
-            padding: const EdgeInsets.symmetric(horizontal: 16),
-            children: [
-              _SkillChip(
-                label: 'All skills',
-                selected: drills.skill == null,
-                onTap: () => drills.setSkill(null),
-              ),
-              for (final s in Skill.values)
-                _SkillChip(
-                  label: s.label,
-                  icon: s.icon,
-                  color: s.color,
-                  selected: drills.skill == s,
-                  onTap: () => drills.setSkill(drills.skill == s ? null : s),
-                ),
-            ],
-          ),
-        ),
+        SkillFilterBar(selected: drills.skill, onChanged: drills.setSkill),
         Padding(
           padding: const EdgeInsets.fromLTRB(16, 8, 16, 4),
           child: SizedBox(
@@ -168,30 +146,6 @@ class _DrillLibraryScreenState extends State<DrillLibraryScreen> {
           ),
         );
       },
-    );
-  }
-}
-
-class _SkillChip extends StatelessWidget {
-  const _SkillChip({required this.label, required this.selected, required this.onTap, this.icon, this.color});
-
-  final String label;
-  final bool selected;
-  final VoidCallback onTap;
-  final IconData? icon;
-  final Color? color;
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.only(right: 8),
-      child: FilterChip(
-        label: Text(label),
-        avatar: icon == null ? null : Icon(icon, size: 18, color: selected ? null : color),
-        selected: selected,
-        showCheckmark: false,
-        onSelected: (_) => onTap(),
-      ),
     );
   }
 }
