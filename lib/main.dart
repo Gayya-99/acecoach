@@ -1,9 +1,12 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 
+import 'controllers/auth_controller.dart';
 import 'firebase_options.dart';
 import 'utils/app_theme.dart';
+import 'views/auth/auth_gate.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -27,41 +30,17 @@ class AceCoachApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return MaterialApp(
-      title: 'AceCoach',
-      debugShowCheckedModeBanner: false,
-      theme: AppTheme.light(),
-      darkTheme: AppTheme.dark(),
-      themeMode: ThemeMode.light,
-      home: const _SetupCheckScreen(),
-    );
-  }
-}
-
-/// Temporary screen for the setup branch: shows that the app is connected
-/// to Firebase. It is replaced by the login flow in feature/auth.
-class _SetupCheckScreen extends StatelessWidget {
-  const _SetupCheckScreen();
-
-  @override
-  Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    final projectId = Firebase.app().options.projectId;
-    return Scaffold(
-      body: Center(
-        child: Padding(
-          padding: const EdgeInsets.all(32),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Icon(Icons.sports_tennis, size: 72, color: scheme.primary),
-              const SizedBox(height: 16),
-              Text('AceCoach', style: Theme.of(context).textTheme.headlineMedium),
-              const SizedBox(height: 8),
-              Text('Connected to Firebase project:\n$projectId', textAlign: TextAlign.center),
-            ],
-          ),
-        ),
+    return MultiProvider(
+      providers: [
+        ChangeNotifierProvider(create: (_) => AuthController()),
+      ],
+      child: MaterialApp(
+        title: 'AceCoach',
+        debugShowCheckedModeBanner: false,
+        theme: AppTheme.light(),
+        darkTheme: AppTheme.dark(),
+        themeMode: ThemeMode.light,
+        home: const AuthGate(),
       ),
     );
   }
