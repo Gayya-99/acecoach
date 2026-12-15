@@ -9,6 +9,7 @@ import '../utils/app_theme.dart';
 import '../utils/date_util.dart';
 import '../utils/validators.dart';
 import '../widgets/form_widgets.dart';
+import 'onboarding/onboarding_screen.dart';
 
 /// The player's profile: view details, change name and level, log out.
 class ProfileScreen extends StatelessWidget {
@@ -110,6 +111,18 @@ class ProfileScreen extends StatelessWidget {
         Card(
           child: Column(
             children: [
+              ListTile(
+                leading: const Icon(Icons.help_outline_rounded),
+                title: const Text('How to use AceCoach'),
+                subtitle: const Text('See the quick guide again'),
+                trailing: const Icon(Icons.chevron_right),
+                onTap: () => Navigator.of(context).push(
+                  MaterialPageRoute(
+                    builder: (ctx) => OnboardingScreen(onDone: () => Navigator.of(ctx).pop()),
+                  ),
+                ),
+              ),
+              const Divider(height: 1, indent: 16, endIndent: 16),
               ListTile(
                 leading: const Icon(Icons.edit_outlined),
                 title: const Text('Edit profile'),
