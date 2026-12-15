@@ -1,11 +1,11 @@
 {
-    "name": "acecoach",
-    "short_name": "acecoach",
+    "name": "AceCoach",
+    "short_name": "AceCoach",
     "start_url": ".",
     "display": "standalone",
-    "background_color": "#0175C2",
-    "theme_color": "#0175C2",
-    "description": "A new Flutter project.",
+    "background_color": "#1E7A55",
+    "theme_color": "#1E7A55",
+    "description": "AceCoach – learn and practise tennis skills step by step.",
     "orientation": "portrait-primary",
     "prefer_related_applications": false,
     "icons": [
