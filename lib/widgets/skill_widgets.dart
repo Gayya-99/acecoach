@@ -61,9 +61,10 @@ class LevelBadge extends StatelessWidget {
 
 /// Friendly message for empty lists.
 class EmptyState extends StatelessWidget {
-  const EmptyState({super.key, required this.icon, required this.title, this.message, this.action});
+  const EmptyState({super.key, required this.icon, required this.title, this.message, this.action, this.image});
 
   final IconData icon;
+  final String? image; // optional photo shown instead of the icon
   final String title;
   final String? message;
   final Widget? action;
@@ -73,12 +74,25 @@ class EmptyState extends StatelessWidget {
     final scheme = Theme.of(context).colorScheme;
     final text = Theme.of(context).textTheme;
     return Center(
-      child: Padding(
+      child: SingleChildScrollView(
         padding: const EdgeInsets.all(32),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(icon, size: 56, color: scheme.outline),
+            if (image != null)
+              ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 340),
+                child: ClipRRect(
+                  borderRadius: BorderRadius.circular(24),
+                  child: AspectRatio(
+                    aspectRatio: 4 / 3,
+                    child: Image.asset(image!, fit: BoxFit.cover, semanticLabel: title),
+                  ),
+                ),
+              )
+            else
+              Icon(icon, size: 56, color: scheme.outline),
+            if (image != null) const SizedBox(height: 8),
             const SizedBox(height: 12),
             Text(title, style: text.titleMedium, textAlign: TextAlign.center),
             if (message != null) ...[

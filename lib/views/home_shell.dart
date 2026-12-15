@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../controllers/plan_controller.dart';
 import '../controllers/theme_controller.dart';
+import '../widgets/ace_nav_bar.dart';
 import '../widgets/responsive.dart';
 import 'dashboard/dashboard_screen.dart';
 import 'drills/drill_library_screen.dart';
@@ -21,18 +23,38 @@ class HomeShell extends StatefulWidget {
   State<HomeShell> createState() => _HomeShellState();
 }
 
-class _HomeShellState extends State<HomeShell> {
+class _HomeShellState extends State<HomeShell> with SingleTickerProviderStateMixin {
   int _index = 0;
 
   static const _tabs = [
-    (label: 'Home', title: 'AceCoach', icon: Icons.dashboard_outlined, selected: Icons.dashboard),
-    (label: 'Drills', title: 'Drill library', icon: Icons.menu_book_outlined, selected: Icons.menu_book),
-    (label: 'Practice', title: 'Practice log', icon: Icons.edit_note_outlined, selected: Icons.edit_note),
-    (label: 'Plans', title: 'Training plans', icon: Icons.calendar_month_outlined, selected: Icons.calendar_month),
-    (label: 'Profile', title: 'Profile', icon: Icons.person_outline, selected: Icons.person),
+    (label: 'Home', title: 'AceCoach', icon: Icons.space_dashboard_outlined, selected: Icons.space_dashboard_rounded),
+    (label: 'Drills', title: 'Drill library', icon: Icons.sports_tennis_outlined, selected: Icons.sports_tennis_rounded),
+    (label: 'Practice', title: 'Practice log', icon: Icons.timer_outlined, selected: Icons.timer_rounded),
+    (label: 'Plans', title: 'Training plans', icon: Icons.event_note_outlined, selected: Icons.event_note_rounded),
+    (label: 'Profile', title: 'Profile', icon: Icons.account_circle_outlined, selected: Icons.account_circle_rounded),
   ];
 
-  void _open(int i) => setState(() => _index = i);
+  // Page change animation: the new tab fades in and slides up slightly.
+  late final AnimationController _pageAnim = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 280),
+    value: 1,
+  );
+  late final Animation<double> _fade = CurvedAnimation(parent: _pageAnim, curve: Curves.easeOut);
+  late final Animation<Offset> _slide = Tween(begin: const Offset(0, 0.03), end: Offset.zero)
+      .animate(CurvedAnimation(parent: _pageAnim, curve: Curves.easeOutCubic));
+
+  void _open(int i) {
+    if (i == _index) return;
+    setState(() => _index = i);
+    _pageAnim.forward(from: 0);
+  }
+
+  @override
+  void dispose() {
+    _pageAnim.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -45,8 +67,22 @@ class _HomeShellState extends State<HomeShell> {
     ];
     final body = ResponsiveCenter(
       maxWidth: _index == 0 ? 960 : 720,
-      child: IndexedStack(index: _index, children: pages),
+      child: FadeTransition(
+        opacity: _fade,
+        child: SlideTransition(
+          position: _slide,
+          // IndexedStack keeps every tab alive, so scroll positions and
+          // filters are kept when switching tabs.
+          child: IndexedStack(index: _index, children: pages),
+        ),
+      ),
     );
+    // Drills still to do today, shown as a badge on the Plans tab.
+    final todo = context
+        .watch<PlanController>()
+        .todayItems
+        .where((t) => !t.$1.items[t.$2].done)
+        .length;
     final wide = Breakpoints.isExpanded(context);
 
     return Scaffold(
@@ -76,7 +112,9 @@ class _HomeShellState extends State<HomeShell> {
                   destinations: [
                     for (final t in _tabs)
                       NavigationRailDestination(
-                        icon: Icon(t.icon),
+                        icon: t.label == 'Plans' && todo > 0
+                            ? Badge(label: Text('$todo'), child: Icon(t.icon))
+                            : Icon(t.icon),
                         selectedIcon: Icon(t.selected),
                         label: Text(t.label),
                       ),
@@ -89,12 +127,17 @@ class _HomeShellState extends State<HomeShell> {
           : body,
       bottomNavigationBar: wide
           ? null
-          : NavigationBar(
+          : AceNavBar(
               selectedIndex: _index,
-              onDestinationSelected: _open,
-              destinations: [
-                for (final t in _tabs)
-                  NavigationDestination(icon: Icon(t.icon), selectedIcon: Icon(t.selected), label: t.label),
+              onSelected: _open,
+              items: [
+                for (final (i, t) in _tabs.indexed)
+                  AceNavItem(
+                    label: t.label,
+                    icon: t.icon,
+                    selectedIcon: t.selected,
+                    badge: i == 3 ? todo : 0,
+                  ),
               ],
             ),
     );

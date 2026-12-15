@@ -8,13 +8,13 @@ import '../../controllers/session_controller.dart';
 import '../../models/drill.dart';
 import '../../models/progress_stats.dart';
 import '../../models/skill.dart';
+import '../../utils/app_images.dart';
 import '../../utils/app_theme.dart';
 import '../../widgets/drill_card.dart';
 import '../../widgets/progress_ring.dart';
 import '../../widgets/session_tile.dart';
 import '../../widgets/skill_radar_chart.dart';
 import '../../widgets/skill_widgets.dart';
-import '../../widgets/tennis_ball_logo.dart';
 import '../../widgets/week_bars.dart';
 import '../drills/drill_detail_screen.dart';
 import '../practice/session_form_screen.dart';
@@ -168,47 +168,64 @@ class _Greeting extends StatelessWidget {
   Widget build(BuildContext context) {
     final hour = DateTime.now().hour;
     final hello = hour < 12 ? 'Good morning' : (hour < 17 ? 'Good afternoon' : 'Good evening');
-    return Container(
-      padding: const EdgeInsets.fromLTRB(20, 20, 12, 20),
-      decoration: BoxDecoration(
-        gradient: AppTheme.heroGradient,
-        borderRadius: BorderRadius.circular(22),
-        boxShadow: [
-          BoxShadow(color: AppTheme.emerald.withValues(alpha: 0.25), blurRadius: 18, offset: const Offset(0, 8)),
-        ],
-      ),
-      child: Row(
-        children: [
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  '$hello${name.isEmpty ? '' : ', $name'}',
-                  style: const TextStyle(color: Colors.white, fontSize: 24, fontWeight: FontWeight.w800),
-                ),
-                const SizedBox(height: 6),
-                Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                  decoration: BoxDecoration(
-                    color: AppTheme.ballYellow,
-                    borderRadius: BorderRadius.circular(20),
-                  ),
-                  child: Text(
-                    '${level.label.toUpperCase()} PLAYER',
-                    style: const TextStyle(color: AppTheme.navy, fontSize: 12, fontWeight: FontWeight.w800, letterSpacing: 1),
-                  ),
-                ),
-                const SizedBox(height: 8),
-                Text(
-                  'Every session builds your game.',
-                  style: TextStyle(color: Colors.white.withValues(alpha: 0.85)),
-                ),
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(22),
+      child: Container(
+        constraints: const BoxConstraints(minHeight: 170),
+        decoration: const BoxDecoration(
+          color: AppTheme.navy,
+          image: DecorationImage(
+            image: AssetImage(AppImages.heroClay),
+            fit: BoxFit.cover,
+            alignment: Alignment(0.4, -0.3), // keep the player and ball in view
+          ),
+        ),
+        // Dark brand gradient over the photo so the white text stays readable.
+        child: Container(
+          padding: const EdgeInsets.fromLTRB(20, 20, 20, 20),
+          decoration: BoxDecoration(
+            gradient: LinearGradient(
+              begin: Alignment.centerLeft,
+              end: Alignment.centerRight,
+              colors: [
+                AppTheme.navy.withValues(alpha: 0.95),
+                const Color(0xFF0B5D4B).withValues(alpha: 0.75),
+                Colors.transparent,
               ],
+              stops: const [0, 0.55, 1],
             ),
           ),
-          const TennisBallLogo(size: 64),
-        ],
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 260),
+                child: Text(
+                  '$hello${name.isEmpty ? '' : ', $name'}',
+                  style: const TextStyle(color: Colors.white, fontSize: 26, fontWeight: FontWeight.w800, height: 1.15),
+                ),
+              ),
+              const SizedBox(height: 10),
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                decoration: BoxDecoration(
+                  color: AppTheme.ballYellow,
+                  borderRadius: BorderRadius.circular(20),
+                ),
+                child: Text(
+                  '${level.label.toUpperCase()} PLAYER',
+                  style: const TextStyle(color: AppTheme.navy, fontSize: 12, fontWeight: FontWeight.w800, letterSpacing: 1),
+                ),
+              ),
+              const SizedBox(height: 10),
+              Text(
+                'Every session builds your game.',
+                style: TextStyle(color: Colors.white.withValues(alpha: 0.9)),
+              ),
+            ],
+          ),
+        ),
       ),
     );
   }

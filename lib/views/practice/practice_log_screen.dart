@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 
 import '../../controllers/session_controller.dart';
 import '../../models/practice_session.dart';
+import '../../utils/app_images.dart';
 import '../../utils/date_util.dart';
 import '../../widgets/session_tile.dart';
 import '../../widgets/skill_widgets.dart';
@@ -111,6 +112,7 @@ class PracticeLogScreen extends StatelessWidget {
     if (sessions.items.isEmpty) {
       return EmptyState(
         icon: Icons.sports_tennis,
+        image: AppImages.serve,
         title: 'No practice logged yet',
         message: 'Log each session to track your progress. It works offline too.',
         action: FilledButton.icon(
