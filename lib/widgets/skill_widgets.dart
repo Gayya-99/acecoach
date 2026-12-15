@@ -73,45 +73,47 @@ class EmptyState extends StatelessWidget {
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
     final text = Theme.of(context).textTheme;
-    return Center(
-      child: SingleChildScrollView(
-        padding: const EdgeInsets.all(32),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            if (image != null)
-              ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 340),
-                child: ClipRRect(
-                  borderRadius: BorderRadius.circular(24),
-                  child: AspectRatio(
-                    aspectRatio: 4 / 3,
-                    child: Image.asset(
-                      image!,
-                      fit: BoxFit.cover,
-                      semanticLabel: title,
-                      // If the photo cannot be loaded, show the icon instead.
-                      errorBuilder: (_, __, ___) => ColoredBox(
-                        color: scheme.surfaceContainer,
-                        child: Icon(icon, size: 56, color: scheme.outline),
-                      ),
-                    ),
+    final content = Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        if (image != null)
+          ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 340),
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(24),
+              child: AspectRatio(
+                aspectRatio: 4 / 3,
+                child: Image.asset(
+                  image!,
+                  fit: BoxFit.cover,
+                  semanticLabel: title,
+                  // If the photo cannot be loaded, show the icon instead.
+                  errorBuilder: (_, __, ___) => ColoredBox(
+                    color: scheme.surfaceContainer,
+                    child: Icon(icon, size: 56, color: scheme.outline),
                   ),
                 ),
-              )
-            else
-              Icon(icon, size: 56, color: scheme.outline),
-            if (image != null) const SizedBox(height: 8),
-            const SizedBox(height: 12),
-            Text(title, style: text.titleMedium, textAlign: TextAlign.center),
-            if (message != null) ...[
-              const SizedBox(height: 6),
-              Text(message!, style: text.bodyMedium?.copyWith(color: scheme.onSurfaceVariant), textAlign: TextAlign.center),
-            ],
-            if (action != null) ...[const SizedBox(height: 16), action!],
-          ],
-        ),
-      ),
+              ),
+            ),
+          )
+        else
+          Icon(icon, size: 56, color: scheme.outline),
+        if (image != null) const SizedBox(height: 8),
+        const SizedBox(height: 12),
+        Text(title, style: text.titleMedium, textAlign: TextAlign.center),
+        if (message != null) ...[
+          const SizedBox(height: 6),
+          Text(message!, style: text.bodyMedium?.copyWith(color: scheme.onSurfaceVariant), textAlign: TextAlign.center),
+        ],
+        if (action != null) ...[const SizedBox(height: 16), action!],
+      ],
+    );
+    // Inside a scrolling list the height is unbounded, so no inner scroll
+    // view is used there; on its own it scrolls if the screen is short.
+    return LayoutBuilder(
+      builder: (context, c) => c.hasBoundedHeight
+          ? Center(child: SingleChildScrollView(padding: const EdgeInsets.all(32), child: content))
+          : Padding(padding: const EdgeInsets.all(32), child: content),
     );
   }
 }
