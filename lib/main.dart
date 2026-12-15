@@ -7,6 +7,7 @@ import 'controllers/auth_controller.dart';
 import 'controllers/connectivity_controller.dart';
 import 'controllers/drill_controller.dart';
 import 'controllers/plan_controller.dart';
+import 'controllers/quiz_controller.dart';
 import 'controllers/session_controller.dart';
 import 'controllers/theme_controller.dart';
 import 'firebase_options.dart';
@@ -54,6 +55,14 @@ class AceCoachApp extends StatelessWidget {
         ChangeNotifierProxyProvider<AuthController, PlanController>(
           create: (_) => PlanController(),
           update: (_, auth, plans) => plans!..bindUser(auth.uid),
+        ),
+        // The quiz uses the REST API, so it also needs to know when the
+        // phone is back online (to upload results saved offline).
+        ChangeNotifierProxyProvider2<AuthController, ConnectivityController, QuizController>(
+          create: (_) => QuizController(),
+          update: (_, auth, net, quiz) => quiz!
+            ..bindUser(auth.uid)
+            ..setOnline(net.isOnline),
         ),
       ],
       child: Consumer<ThemeController>(
