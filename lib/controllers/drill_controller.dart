@@ -12,7 +12,7 @@ class DrillController extends UserDataController<Drill> {
 
   String _query = '';
   Skill? _skill; // null = all skills
-  Set<Level> _levels = {}; // empty = all levels
+  Level? _level; // null = all levels
 
   @override
   Stream<CachedList<Drill>> watch(String uid) => _repo.watchDrills();
@@ -24,8 +24,8 @@ class DrillController extends UserDataController<Drill> {
   String? get errorMessage => loadError;
   String get query => _query;
   Skill? get skill => _skill;
-  Set<Level> get levels => _levels;
-  bool get hasFilters => _query.isNotEmpty || _skill != null || _levels.isNotEmpty;
+  Level? get level => _level;
+  bool get hasFilters => _query.isNotEmpty || _skill != null || _level != null;
 
   /// Drills that match the search text and the selected filters,
   /// sorted by skill, then level, then title.
@@ -33,7 +33,7 @@ class DrillController extends UserDataController<Drill> {
     final q = _query.toLowerCase();
     return items.where((d) {
       if (_skill != null && d.skill != _skill) return false;
-      if (_levels.isNotEmpty && !_levels.contains(d.level)) return false;
+      if (_level != null && d.level != _level) return false;
       if (q.isNotEmpty &&
           !d.title.toLowerCase().contains(q) &&
           !d.description.toLowerCase().contains(q)) {
@@ -74,15 +74,15 @@ class DrillController extends UserDataController<Drill> {
     notifyListeners();
   }
 
-  void setLevels(Set<Level> value) {
-    _levels = value;
+  void setLevel(Level? value) {
+    _level = value;
     notifyListeners();
   }
 
   void clearFilters() {
     _query = '';
     _skill = null;
-    _levels = {};
+    _level = null;
     notifyListeners();
   }
 }

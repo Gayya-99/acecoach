@@ -56,20 +56,15 @@ class _DrillLibraryScreenState extends State<DrillLibraryScreen> {
             ),
           ),
         ),
-        SkillFilterBar(selected: drills.skill, onChanged: drills.setSkill),
-        Padding(
-          padding: const EdgeInsets.fromLTRB(16, 8, 16, 4),
-          child: SizedBox(
-            width: double.infinity,
-            child: SegmentedButton<Level>(
-              segments: [for (final l in Level.values) ButtonSegment(value: l, label: Text(l.label))],
-              selected: drills.levels,
-              multiSelectionEnabled: true,
-              emptySelectionAllowed: true,
-              showSelectedIcon: false,
-              onSelectionChanged: drills.setLevels,
-            ),
-          ),
+        SkillSelector(selected: drills.skill, onChanged: drills.setSkill),
+        const SizedBox(height: 10),
+        OptionBar<Level?>(
+          options: [
+            (null, 'All levels'),
+            for (final l in Level.values) (l, l.label),
+          ],
+          selected: drills.level,
+          onChanged: drills.setLevel,
         ),
         Padding(
           padding: const EdgeInsets.fromLTRB(16, 4, 8, 0),
