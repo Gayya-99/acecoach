@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import 'controllers/auth_controller.dart';
+import 'controllers/connectivity_controller.dart';
 import 'controllers/drill_controller.dart';
 import 'controllers/plan_controller.dart';
 import 'controllers/session_controller.dart';
@@ -38,6 +39,7 @@ class AceCoachApp extends StatelessWidget {
     return MultiProvider(
       providers: [
         ChangeNotifierProvider(create: (_) => ThemeController()),
+        ChangeNotifierProvider(create: (_) => ConnectivityController()),
         ChangeNotifierProvider(create: (_) => AuthController()),
         // Each data controller follows the login: it starts reading the
         // signed-in player's data after login and clears it after logout.
