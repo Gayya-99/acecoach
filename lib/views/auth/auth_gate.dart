@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import '../../controllers/auth_controller.dart';
 import '../../widgets/tennis_ball_logo.dart';
 import '../home_shell.dart';
+import '../onboarding/onboarding_screen.dart';
 import 'login_screen.dart';
 
 /// Decides what to show at the start: a splash screen while Firebase checks
@@ -15,7 +16,42 @@ class AuthGate extends StatelessWidget {
   Widget build(BuildContext context) {
     final auth = context.watch<AuthController>();
     if (auth.isStarting) return const _SplashScreen();
-    return auth.isSignedIn ? const HomeShell() : const LoginScreen();
+    return auth.isSignedIn ? const _OnboardingGate() : const LoginScreen();
+  }
+}
+
+/// Shows the "how to use" slider the first time someone uses the app on
+/// this phone, then the main app.
+class _OnboardingGate extends StatefulWidget {
+  const _OnboardingGate();
+
+  @override
+  State<_OnboardingGate> createState() => _OnboardingGateState();
+}
+
+class _OnboardingGateState extends State<_OnboardingGate> {
+  bool? _seen; // null while reading the saved flag
+
+  @override
+  void initState() {
+    super.initState();
+    OnboardingScreen.hasBeenSeen().then((seen) {
+      if (mounted) setState(() => _seen = seen);
+    });
+  }
+
+  void _finish() {
+    OnboardingScreen.markSeen();
+    setState(() => _seen = true);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (_seen == null) return const _SplashScreen();
+    return AnimatedSwitcher(
+      duration: const Duration(milliseconds: 400),
+      child: _seen! ? const HomeShell() : OnboardingScreen(onDone: _finish),
+    );
   }
 }
 
