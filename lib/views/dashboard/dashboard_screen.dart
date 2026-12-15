@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import '../../controllers/auth_controller.dart';
 import '../../controllers/drill_controller.dart';
 import '../../controllers/plan_controller.dart';
+import '../../controllers/quiz_controller.dart';
 import '../../controllers/session_controller.dart';
 import '../../models/drill.dart';
 import '../../models/progress_stats.dart';
@@ -16,6 +17,7 @@ import '../../widgets/session_tile.dart';
 import '../../widgets/skill_radar_chart.dart';
 import '../../widgets/skill_widgets.dart';
 import '../../widgets/week_bars.dart';
+import '../quiz/quiz_home_screen.dart';
 import '../drills/drill_detail_screen.dart';
 import '../practice/session_form_screen.dart';
 
@@ -85,6 +87,8 @@ class DashboardScreen extends StatelessWidget {
             ],
             const SizedBox(height: 12),
             _TodayPlanCard(onOpenPlans: () => onOpenTab(3)),
+            const SizedBox(height: 12),
+            const _QuizCard(),
             const SizedBox(height: 12),
             _FocusCard(skill: focus, drill: suggestion),
             const SizedBox(height: 12),
@@ -480,6 +484,53 @@ class _TodayPlanCard extends StatelessWidget {
                   subtitle: Text('${plan.items[i].minutes} min · ${plan.title}'),
                 ),
           ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Invites the player to test their knowledge; shows the latest score.
+class _QuizCard extends StatelessWidget {
+  const _QuizCard();
+
+  @override
+  Widget build(BuildContext context) {
+    final quiz = context.watch<QuizController>();
+    final last = quiz.results.isEmpty ? null : quiz.results.first;
+    final text = Theme.of(context).textTheme;
+    return Card(
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const QuizHomeScreen())),
+        child: Padding(
+          padding: const EdgeInsets.all(16),
+          child: Row(
+            children: [
+              Container(
+                width: 48,
+                height: 48,
+                decoration: BoxDecoration(gradient: AppTheme.heroGradient, borderRadius: BorderRadius.circular(14)),
+                child: const Icon(Icons.quiz_rounded, color: AppTheme.ballYellow),
+              ),
+              const SizedBox(width: 14),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text('Tennis quiz', style: text.titleMedium),
+                    Text(
+                      last == null
+                          ? 'Test what you know about rules and technique'
+                          : 'Last score: ${last.percent}% (${last.score}/${last.total})',
+                      style: text.bodyMedium?.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant),
+                    ),
+                  ],
+                ),
+              ),
+              const Icon(Icons.chevron_right_rounded),
+            ],
+          ),
         ),
       ),
     );
