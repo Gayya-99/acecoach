@@ -133,6 +133,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                               OptionBar<Level>(
                                 options: [for (final l in Level.values) (l, l.label)],
                                 selected: _level,
+                                padding: EdgeInsets.zero,
                                 onChanged: (l) => setState(() => _level = l),
                               ),
                               const SizedBox(height: 24),

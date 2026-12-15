@@ -5,6 +5,7 @@ import '../../controllers/drill_controller.dart';
 import '../../models/drill.dart';
 import '../../widgets/responsive.dart';
 import '../../widgets/skill_widgets.dart';
+import '../plans/add_plan_item_screen.dart';
 import '../practice/session_form_screen.dart';
 
 /// Full drill: description, numbered steps, coaching tips and equipment.
@@ -12,6 +13,14 @@ class DrillDetailScreen extends StatelessWidget {
   const DrillDetailScreen({super.key, required this.drillId});
 
   final String drillId;
+
+  /// Opens a form and shows the message it returns in a SnackBar.
+  Future<void> _push(BuildContext context, Widget screen) async {
+    final message = await Navigator.of(context).push<String>(MaterialPageRoute(builder: (_) => screen));
+    if (message != null && context.mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(message)));
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -26,17 +35,24 @@ class DrillDetailScreen extends StatelessWidget {
       appBar: AppBar(title: Text(drill.skill.label)),
       bottomNavigationBar: SafeArea(
         minimum: const EdgeInsets.fromLTRB(16, 8, 16, 12),
-        child: FilledButton.icon(
-          icon: const Icon(Icons.edit_note),
-          label: const Text('Log this drill'),
-          onPressed: () async {
-            final message = await Navigator.of(context).push<String>(
-              MaterialPageRoute(builder: (_) => SessionFormScreen(initialDrill: drill)),
-            );
-            if (message != null && context.mounted) {
-              ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(message)));
-            }
-          },
+        child: Row(
+          children: [
+            Expanded(
+              child: OutlinedButton.icon(
+                icon: const Icon(Icons.playlist_add),
+                label: const FittedBox(child: Text('Add to plan')),
+                onPressed: () => _push(context, AddPlanItemScreen(drill: drill)),
+              ),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: FilledButton.icon(
+                icon: const Icon(Icons.edit_note),
+                label: const FittedBox(child: Text('Log this drill')),
+                onPressed: () => _push(context, SessionFormScreen(initialDrill: drill)),
+              ),
+            ),
+          ],
         ),
       ),
       body: ResponsiveCenter(

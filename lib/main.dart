@@ -5,6 +5,7 @@ import 'package:provider/provider.dart';
 
 import 'controllers/auth_controller.dart';
 import 'controllers/drill_controller.dart';
+import 'controllers/plan_controller.dart';
 import 'controllers/session_controller.dart';
 import 'controllers/theme_controller.dart';
 import 'firebase_options.dart';
@@ -47,6 +48,10 @@ class AceCoachApp extends StatelessWidget {
         ChangeNotifierProxyProvider<AuthController, SessionController>(
           create: (_) => SessionController(),
           update: (_, auth, sessions) => sessions!..bindUser(auth.uid),
+        ),
+        ChangeNotifierProxyProvider<AuthController, PlanController>(
+          create: (_) => PlanController(),
+          update: (_, auth, plans) => plans!..bindUser(auth.uid),
         ),
       ],
       child: Consumer<ThemeController>(

@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 
 import '../../controllers/auth_controller.dart';
 import '../../controllers/drill_controller.dart';
+import '../../controllers/plan_controller.dart';
 import '../../controllers/session_controller.dart';
 import '../../models/drill.dart';
 import '../../models/progress_stats.dart';
@@ -82,6 +83,8 @@ class DashboardScreen extends StatelessWidget {
               const SizedBox(height: 12),
               streakCard,
             ],
+            const SizedBox(height: 12),
+            _TodayPlanCard(onOpenPlans: () => onOpenTab(3)),
             const SizedBox(height: 12),
             _FocusCard(skill: focus, drill: suggestion),
             const SizedBox(height: 12),
@@ -401,6 +404,62 @@ class _Panel extends StatelessWidget {
             ),
             const SizedBox(height: 12),
             child,
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Today's drills from the current training plans, with tick boxes.
+class _TodayPlanCard extends StatelessWidget {
+  const _TodayPlanCard({required this.onOpenPlans});
+
+  final VoidCallback onOpenPlans;
+
+  @override
+  Widget build(BuildContext context) {
+    final plans = context.watch<PlanController>();
+    final today = plans.todayItems;
+    final text = Theme.of(context).textTheme;
+    final scheme = Theme.of(context).colorScheme;
+    final done = today.where((t) => t.$1.items[t.$2].done).length;
+
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(16, 12, 8, 8),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                Icon(Icons.today, color: scheme.primary),
+                const SizedBox(width: 8),
+                Expanded(child: Text("Today's plan", style: text.titleMedium)),
+                if (today.isNotEmpty) Text('$done/${today.length} done', style: text.labelLarge),
+                TextButton(onPressed: onOpenPlans, child: const Text('Plans')),
+              ],
+            ),
+            if (today.isEmpty)
+              Padding(
+                padding: const EdgeInsets.fromLTRB(0, 4, 8, 8),
+                child: Text(
+                  plans.current.isEmpty
+                      ? 'No plan for this week yet. Make one in the Plans tab.'
+                      : 'Nothing planned for today. Rest or practise freely.',
+                  style: text.bodyMedium?.copyWith(color: scheme.onSurfaceVariant),
+                ),
+              )
+            else
+              for (final (plan, i) in today)
+                CheckboxListTile(
+                  contentPadding: EdgeInsets.zero,
+                  controlAffinity: ListTileControlAffinity.leading,
+                  value: plan.items[i].done,
+                  onChanged: (_) => plans.toggleItem(plan, i),
+                  title: Text(plan.items[i].drillTitle),
+                  subtitle: Text('${plan.items[i].minutes} min · ${plan.title}'),
+                ),
           ],
         ),
       ),

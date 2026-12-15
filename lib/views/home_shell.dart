@@ -5,6 +5,7 @@ import '../controllers/theme_controller.dart';
 import '../widgets/responsive.dart';
 import 'dashboard/dashboard_screen.dart';
 import 'drills/drill_library_screen.dart';
+import 'plans/plan_list_screen.dart';
 import 'practice/practice_log_screen.dart';
 import 'profile_screen.dart';
 
@@ -39,7 +40,7 @@ class _HomeShellState extends State<HomeShell> {
       DashboardScreen(onOpenTab: _open),
       const DrillLibraryScreen(),
       const PracticeLogScreen(),
-      const _Placeholder(icon: Icons.calendar_month_outlined, text: 'Training plans coming soon'),
+      const PlanListScreen(),
       const ProfileScreen(),
     ];
     final body = ResponsiveCenter(
@@ -96,31 +97,6 @@ class _HomeShellState extends State<HomeShell> {
                   NavigationDestination(icon: Icon(t.icon), selectedIcon: Icon(t.selected), label: t.label),
               ],
             ),
-    );
-  }
-}
-
-class _Placeholder extends StatelessWidget {
-  const _Placeholder({required this.icon, required this.text});
-
-  final IconData icon;
-  final String text;
-
-  @override
-  Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    return Center(
-      child: Padding(
-        padding: const EdgeInsets.all(32),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(icon, size: 56, color: scheme.primary),
-            const SizedBox(height: 12),
-            Text(text, textAlign: TextAlign.center, style: Theme.of(context).textTheme.titleMedium),
-          ],
-        ),
-      ),
     );
   }
 }
