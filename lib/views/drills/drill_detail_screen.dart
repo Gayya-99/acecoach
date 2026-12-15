@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 
 import '../../controllers/drill_controller.dart';
 import '../../models/drill.dart';
+import '../../widgets/responsive.dart';
 import '../../widgets/skill_widgets.dart';
 import '../practice/session_form_screen.dart';
 
@@ -38,7 +39,8 @@ class DrillDetailScreen extends StatelessWidget {
           },
         ),
       ),
-      body: ListView(
+      body: ResponsiveCenter(
+        child: ListView(
         padding: const EdgeInsets.fromLTRB(16, 4, 16, 32),
         children: [
           _Header(drill: drill),
@@ -61,6 +63,7 @@ class DrillDetailScreen extends StatelessWidget {
             ),
           ],
         ],
+        ),
       ),
     );
   }
