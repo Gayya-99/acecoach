@@ -5,6 +5,7 @@ import '../controllers/plan_controller.dart';
 import '../controllers/theme_controller.dart';
 import '../widgets/ace_nav_bar.dart';
 import '../widgets/responsive.dart';
+import '../widgets/sync_status_banner.dart';
 import 'dashboard/dashboard_screen.dart';
 import 'drills/drill_library_screen.dart';
 import 'plans/plan_list_screen.dart';
@@ -65,7 +66,7 @@ class _HomeShellState extends State<HomeShell> with SingleTickerProviderStateMix
       const PlanListScreen(),
       const ProfileScreen(),
     ];
-    final body = ResponsiveCenter(
+    final content = ResponsiveCenter(
       maxWidth: _index == 0 ? 960 : 720,
       child: FadeTransition(
         opacity: _fade,
@@ -76,6 +77,13 @@ class _HomeShellState extends State<HomeShell> with SingleTickerProviderStateMix
           child: IndexedStack(index: _index, children: pages),
         ),
       ),
+    );
+    // Offline / syncing banner above every tab.
+    final body = Column(
+      children: [
+        const SyncStatusBanner(),
+        Expanded(child: content),
+      ],
     );
     // Drills still to do today, shown as a badge on the Plans tab.
     final todo = context

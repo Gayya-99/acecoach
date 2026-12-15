@@ -57,6 +57,8 @@ class ProfileScreen extends StatelessWidget {
                           fit: BoxFit.cover,
                           alignment: const Alignment(0, -0.1), // racket and ball in view
                           excludeFromSemantics: true,
+                          errorBuilder: (_, __, ___) =>
+                              const DecoratedBox(decoration: BoxDecoration(gradient: AppTheme.heroGradient)),
                         ),
                       ),
                       Positioned.fill(

@@ -86,7 +86,16 @@ class EmptyState extends StatelessWidget {
                   borderRadius: BorderRadius.circular(24),
                   child: AspectRatio(
                     aspectRatio: 4 / 3,
-                    child: Image.asset(image!, fit: BoxFit.cover, semanticLabel: title),
+                    child: Image.asset(
+                      image!,
+                      fit: BoxFit.cover,
+                      semanticLabel: title,
+                      // If the photo cannot be loaded, show the icon instead.
+                      errorBuilder: (_, __, ___) => ColoredBox(
+                        color: scheme.surfaceContainer,
+                        child: Icon(icon, size: 56, color: scheme.outline),
+                      ),
+                    ),
                   ),
                 ),
               )

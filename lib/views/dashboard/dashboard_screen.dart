@@ -172,12 +172,14 @@ class _Greeting extends StatelessWidget {
       borderRadius: BorderRadius.circular(22),
       child: Container(
         constraints: const BoxConstraints(minHeight: 170),
-        decoration: const BoxDecoration(
+        decoration: BoxDecoration(
           color: AppTheme.navy,
           image: DecorationImage(
-            image: AssetImage(AppImages.heroClay),
+            image: const AssetImage(AppImages.heroClay),
             fit: BoxFit.cover,
-            alignment: Alignment(0.4, -0.3), // keep the player and ball in view
+            alignment: const Alignment(0.4, -0.3), // keep the player and ball in view
+            // If the photo cannot be loaded, the navy card is shown without it.
+            onError: (_, __) {},
           ),
         ),
         // Dark brand gradient over the photo so the white text stays readable.
