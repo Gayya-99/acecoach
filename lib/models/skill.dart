@@ -34,6 +34,7 @@ enum Level {
 
 /// Quiz topics: the rules of tennis plus each skill.
 enum QuizTopic {
+  mixed('Mixed', Icons.shuffle_rounded, Color(0xFF0E9F6E)),
   rules('Rules', Icons.gavel, Color(0xFF475569)),
   serve('Serve', Icons.sports_tennis, Color(0xFF7C3AED)),
   forehand('Forehand', Icons.east, Color(0xFF2563EB)),

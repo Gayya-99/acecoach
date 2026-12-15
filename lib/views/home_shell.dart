@@ -11,6 +11,7 @@ import 'drills/drill_library_screen.dart';
 import 'plans/plan_list_screen.dart';
 import 'practice/practice_log_screen.dart';
 import 'profile_screen.dart';
+import 'quiz/quiz_home_screen.dart';
 
 /// Main app frame.
 ///
@@ -97,6 +98,13 @@ class _HomeShellState extends State<HomeShell> with SingleTickerProviderStateMix
       appBar: AppBar(
         title: Text(_tabs[_index].title),
         actions: [
+          IconButton(
+            tooltip: 'Tennis quiz',
+            icon: const Icon(Icons.quiz_outlined),
+            onPressed: () => Navigator.of(context).push(
+              MaterialPageRoute(builder: (_) => const QuizHomeScreen()),
+            ),
+          ),
           IconButton(
             tooltip: context.watch<ThemeController>().isDark(context) ? 'Light mode' : 'Dark mode',
             icon: Icon(context.watch<ThemeController>().isDark(context)
