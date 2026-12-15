@@ -18,7 +18,13 @@ class AuthBackground extends StatelessWidget {
         // Photo at the back, then the brand gradient over it (semi-transparent)
         // so the logo and text stay readable, then the court lines.
         Positioned.fill(
-          child: Image.asset(AppImages.racketGrass, fit: BoxFit.cover, excludeFromSemantics: true),
+          child: Image.asset(
+            AppImages.racketGrass,
+            fit: BoxFit.cover,
+            excludeFromSemantics: true,
+            // Without the photo the brand gradient alone is shown.
+            errorBuilder: (_, __, ___) => const SizedBox.shrink(),
+          ),
         ),
         Positioned.fill(
           child: DecoratedBox(
