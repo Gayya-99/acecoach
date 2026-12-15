@@ -2,11 +2,13 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
+import '../utils/app_images.dart';
 import '../utils/app_theme.dart';
 
-/// CUSTOM COMPONENT: the AceCoach logo, a tennis ball drawn in code with
-/// CustomPainter (no image file). It scales to any size and can spin
-/// while something is loading.
+/// CUSTOM COMPONENT: the AceCoach logo, a tennis ball. It shows the bundled
+/// photo (assets/images/tennis_ball.png), can spin while something is
+/// loading, and falls back to a ball drawn in code (CustomPainter) if the
+/// image cannot be loaded. Also used for the 1–5 ball rating.
 class TennisBallLogo extends StatefulWidget {
   const TennisBallLogo({super.key, this.size = 72, this.spinning = false});
 
@@ -46,7 +48,15 @@ class _TennisBallLogoState extends State<TennisBallLogo> with SingleTickerProvid
       label: 'AceCoach logo',
       child: RotationTransition(
         turns: _spin,
-        child: CustomPaint(size: Size.square(widget.size), painter: _TennisBallPainter()),
+        child: Image.asset(
+          AppImages.tennisBall,
+          width: widget.size,
+          height: widget.size,
+          filterQuality: FilterQuality.medium,
+          excludeFromSemantics: true,
+          errorBuilder: (_, __, ___) =>
+              CustomPaint(size: Size.square(widget.size), painter: _TennisBallPainter()),
+        ),
       ),
     );
   }
