@@ -211,18 +211,26 @@ class _SkillTile extends StatelessWidget {
 /// CUSTOM COMPONENT: a one-line row of equal-width options (for example
 /// "Week · Month · All"). Labels shrink to fit, so the row never overflows.
 class OptionBar<T> extends StatelessWidget {
-  const OptionBar({super.key, required this.options, required this.selected, required this.onChanged, this.trailing});
+  const OptionBar({
+    super.key,
+    required this.options,
+    required this.selected,
+    required this.onChanged,
+    this.trailing,
+    this.padding = const EdgeInsets.symmetric(horizontal: 16),
+  });
 
   final List<(T, String)> options;
   final T? selected;
   final ValueChanged<T> onChanged;
   final Widget? trailing;
+  final EdgeInsetsGeometry padding;
 
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 16),
+      padding: padding,
       child: Row(
         children: [
           Expanded(
