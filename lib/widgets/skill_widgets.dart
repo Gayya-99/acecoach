@@ -93,36 +93,184 @@ class EmptyState extends StatelessWidget {
   }
 }
 
-/// Horizontal row of chips: "All skills" plus one chip per skill.
-/// Scrolls sideways so it never overflows on small phones.
-class SkillFilterBar extends StatelessWidget {
-  const SkillFilterBar({super.key, required this.selected, required this.onChanged});
+/// CUSTOM COMPONENT: one-line skill picker. "All" plus the five skills are
+/// shown as equal-width tiles (icon + short label) that always fit the screen
+/// width, so nothing is cut off on small phones. The selected tile is filled
+/// with the skill's colour.
+class SkillSelector extends StatelessWidget {
+  const SkillSelector({
+    super.key,
+    required this.selected,
+    required this.onChanged,
+    this.includeAll = true,
+    this.padding = const EdgeInsets.symmetric(horizontal: 16),
+  });
 
-  final Skill? selected;
+  final Skill? selected; // null = "All"
   final ValueChanged<Skill?> onChanged;
+  final bool includeAll;
+  final EdgeInsetsGeometry padding;
 
   @override
   Widget build(BuildContext context) {
-    Widget chip(String label, bool isSelected, VoidCallback onTap, {IconData? icon, Color? color}) => Padding(
-          padding: const EdgeInsets.only(right: 8),
-          child: FilterChip(
-            label: Text(label),
-            avatar: icon == null ? null : Icon(icon, size: 18, color: isSelected ? null : color),
-            selected: isSelected,
-            showCheckmark: false,
-            onSelected: (_) => onTap(),
-          ),
-        );
-
-    return SizedBox(
-      height: 44,
-      child: ListView(
-        scrollDirection: Axis.horizontal,
-        padding: const EdgeInsets.symmetric(horizontal: 16),
+    final primary = Theme.of(context).colorScheme.primary;
+    return Padding(
+      padding: padding,
+      child: Row(
         children: [
-          chip('All skills', selected == null, () => onChanged(null)),
+          if (includeAll)
+            _SkillTile(
+              label: 'All',
+              icon: Icons.apps_rounded,
+              color: primary,
+              selected: selected == null,
+              onTap: () => onChanged(null),
+            ),
           for (final s in Skill.values)
-            chip(s.label, selected == s, () => onChanged(selected == s ? null : s), icon: s.icon, color: s.color),
+            _SkillTile(
+              label: s.label,
+              icon: s.icon,
+              color: s.color,
+              selected: selected == s,
+              // Tapping the selected skill again goes back to "All".
+              onTap: () => onChanged(includeAll && selected == s ? null : s),
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+class _SkillTile extends StatelessWidget {
+  const _SkillTile({
+    required this.label,
+    required this.icon,
+    required this.color,
+    required this.selected,
+    required this.onTap,
+  });
+
+  final String label;
+  final IconData icon;
+  final Color color;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    return Expanded(
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 3),
+        child: Semantics(
+          button: true,
+          selected: selected,
+          label: label,
+          child: Material(
+            color: selected ? color : scheme.surfaceContainerLow,
+            borderRadius: BorderRadius.circular(14),
+            child: InkWell(
+              borderRadius: BorderRadius.circular(14),
+              onTap: onTap,
+              child: AnimatedContainer(
+                duration: const Duration(milliseconds: 180),
+                height: 60,
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(14),
+                  border: Border.all(color: selected ? color : scheme.outlineVariant),
+                ),
+                padding: const EdgeInsets.symmetric(horizontal: 2),
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Icon(icon, size: 22, color: selected ? Colors.white : color),
+                    const SizedBox(height: 3),
+                    FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Text(
+                        label,
+                        maxLines: 1,
+                        style: TextStyle(
+                          fontSize: 12,
+                          fontWeight: selected ? FontWeight.w700 : FontWeight.w600,
+                          color: selected ? Colors.white : scheme.onSurface,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// CUSTOM COMPONENT: a one-line row of equal-width options (for example
+/// "Week · Month · All"). Labels shrink to fit, so the row never overflows.
+class OptionBar<T> extends StatelessWidget {
+  const OptionBar({super.key, required this.options, required this.selected, required this.onChanged, this.trailing});
+
+  final List<(T, String)> options;
+  final T? selected;
+  final ValueChanged<T> onChanged;
+  final Widget? trailing;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 16),
+      child: Row(
+        children: [
+          Expanded(
+            child: Container(
+              height: 44,
+              padding: const EdgeInsets.all(4),
+              decoration: BoxDecoration(
+                color: scheme.surfaceContainer,
+                borderRadius: BorderRadius.circular(14),
+              ),
+              child: Row(
+                children: [
+                  for (final (value, label) in options)
+                    Expanded(
+                      child: Semantics(
+                        button: true,
+                        selected: value == selected,
+                        child: GestureDetector(
+                          onTap: () => onChanged(value),
+                          child: AnimatedContainer(
+                            duration: const Duration(milliseconds: 180),
+                            alignment: Alignment.center,
+                            decoration: BoxDecoration(
+                              color: value == selected ? scheme.primary : Colors.transparent,
+                              borderRadius: BorderRadius.circular(10),
+                            ),
+                            child: FittedBox(
+                              fit: BoxFit.scaleDown,
+                              child: Padding(
+                                padding: const EdgeInsets.symmetric(horizontal: 6),
+                                child: Text(
+                                  label,
+                                  style: TextStyle(
+                                    fontWeight: FontWeight.w700,
+                                    color: value == selected ? scheme.onPrimary : scheme.onSurfaceVariant,
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                ],
+              ),
+            ),
+          ),
+          if (trailing != null) ...[const SizedBox(width: 8), trailing!],
         ],
       ),
     );

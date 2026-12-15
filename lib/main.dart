@@ -6,6 +6,7 @@ import 'package:provider/provider.dart';
 import 'controllers/auth_controller.dart';
 import 'controllers/drill_controller.dart';
 import 'controllers/session_controller.dart';
+import 'controllers/theme_controller.dart';
 import 'firebase_options.dart';
 import 'services/app_messenger.dart';
 import 'utils/app_theme.dart';
@@ -35,6 +36,7 @@ class AceCoachApp extends StatelessWidget {
   Widget build(BuildContext context) {
     return MultiProvider(
       providers: [
+        ChangeNotifierProvider(create: (_) => ThemeController()),
         ChangeNotifierProvider(create: (_) => AuthController()),
         // Each data controller follows the login: it starts reading the
         // signed-in player's data after login and clears it after logout.
@@ -47,14 +49,24 @@ class AceCoachApp extends StatelessWidget {
           update: (_, auth, sessions) => sessions!..bindUser(auth.uid),
         ),
       ],
-      child: MaterialApp(
-        title: 'AceCoach',
-        scaffoldMessengerKey: AppMessenger.key,
-        debugShowCheckedModeBanner: false,
-        theme: AppTheme.light(),
-        darkTheme: AppTheme.dark(),
-        themeMode: ThemeMode.light,
-        home: const AuthGate(),
+      child: Consumer<ThemeController>(
+        builder: (context, theme, _) => MaterialApp(
+          title: 'AceCoach',
+          scaffoldMessengerKey: AppMessenger.key,
+          debugShowCheckedModeBanner: false,
+          theme: AppTheme.light(),
+          darkTheme: AppTheme.dark(),
+          themeMode: theme.mode,
+          // Respect the phone's text size setting, but within limits so the
+          // layouts do not break with very small or very large fonts.
+          builder: (context, child) => MediaQuery(
+            data: MediaQuery.of(context).copyWith(
+              textScaler: MediaQuery.textScalerOf(context).clamp(minScaleFactor: 0.9, maxScaleFactor: 1.25),
+            ),
+            child: child!,
+          ),
+          home: const AuthGate(),
+        ),
       ),
     );
   }

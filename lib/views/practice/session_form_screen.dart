@@ -11,6 +11,8 @@ import '../../utils/date_util.dart';
 import '../../utils/validators.dart';
 import '../../widgets/form_widgets.dart';
 import '../../widgets/rating_selector.dart';
+import '../../widgets/responsive.dart';
+import '../../widgets/skill_widgets.dart';
 
 /// Add a new practice session, or edit / delete an existing one.
 class SessionFormScreen extends StatefulWidget {
@@ -120,24 +122,17 @@ class _SessionFormScreenState extends State<SessionFormScreen> {
       body: SafeArea(
         child: Form(
           key: _form,
-          child: ListView(
+          child: ResponsiveCenter(
+            child: ListView(
             padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
             children: [
               Text('Skill', style: text.titleSmall),
               const SizedBox(height: 8),
-              Wrap(
-                spacing: 8,
-                runSpacing: 8,
-                children: [
-                  for (final s in Skill.values)
-                    ChoiceChip(
-                      label: Text(s.label),
-                      avatar: Icon(s.icon, size: 18, color: _skill == s ? null : s.color),
-                      selected: _skill == s,
-                      showCheckmark: false,
-                      onSelected: (_) => setState(() => _skill = s),
-                    ),
-                ],
+              SkillSelector(
+                selected: _skill,
+                includeAll: false,
+                padding: EdgeInsets.zero,
+                onChanged: (s) => setState(() => _skill = s ?? _skill),
               ),
               const SizedBox(height: 20),
               DropdownButtonFormField<String?>(
@@ -225,6 +220,7 @@ class _SessionFormScreenState extends State<SessionFormScreen> {
               const SizedBox(height: 12),
               LoadingButton(label: _isEdit ? 'Save changes' : 'Save session', icon: Icons.check, onPressed: _save),
             ],
+            ),
           ),
         ),
       ),

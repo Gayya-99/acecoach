@@ -47,38 +47,53 @@ class PracticeLogScreen extends StatelessWidget {
     final range = sessions.activeRange;
 
     return Scaffold(
-      floatingActionButton: FloatingActionButton.extended(
-        onPressed: () => _openForm(context),
-        icon: const Icon(Icons.add),
-        label: const Text('Log practice'),
-      ),
+      // Hidden while the log is empty: the empty state has its own button.
+      floatingActionButton: sessions.items.isEmpty
+          ? null
+          : FloatingActionButton.extended(
+              onPressed: () => _openForm(context),
+              icon: const Icon(Icons.add),
+              label: const Text('Log practice'),
+            ),
       body: Column(
         children: [
-          // Period filter
-          SizedBox(
-            height: 44,
-            child: ListView(
-              scrollDirection: Axis.horizontal,
-              padding: const EdgeInsets.symmetric(horizontal: 16),
-              children: [
-                for (final p in SessionPeriod.values)
-                  Padding(
-                    padding: const EdgeInsets.only(right: 8),
-                    child: ChoiceChip(
-                      label: Text(p == SessionPeriod.custom && sessions.period == p && range != null
-                          ? '${DateUtil.short(range.start)} – ${DateUtil.short(range.end)}'
-                          : p.label),
-                      avatar: p == SessionPeriod.custom ? const Icon(Icons.date_range, size: 18) : null,
-                      selected: sessions.period == p,
-                      showCheckmark: false,
-                      onSelected: (_) => _choosePeriod(context, p),
-                    ),
-                  ),
-              ],
+          const SizedBox(height: 4),
+          OptionBar<SessionPeriod>(
+            options: const [
+              (SessionPeriod.week, 'This week'),
+              (SessionPeriod.month, 'This month'),
+              (SessionPeriod.all, 'All time'),
+            ],
+            selected: sessions.period == SessionPeriod.custom ? null : sessions.period,
+            onChanged: (p) => _choosePeriod(context, p),
+            trailing: IconButton.filledTonal(
+              tooltip: 'Pick dates',
+              isSelected: sessions.period == SessionPeriod.custom,
+              icon: const Icon(Icons.date_range),
+              selectedIcon: const Icon(Icons.event_available),
+              onPressed: () => _choosePeriod(context, SessionPeriod.custom),
             ),
           ),
-          const SizedBox(height: 6),
-          SkillFilterBar(selected: sessions.skill, onChanged: sessions.setSkill),
+          if (sessions.period == SessionPeriod.custom && range != null)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(20, 6, 8, 0),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      'Showing ${DateUtil.short(range.start)} – ${DateUtil.short(range.end)}',
+                      style: Theme.of(context).textTheme.labelLarge,
+                    ),
+                  ),
+                  TextButton(
+                    onPressed: () => sessions.setPeriod(SessionPeriod.all),
+                    child: const Text('Clear dates'),
+                  ),
+                ],
+              ),
+            ),
+          const SizedBox(height: 10),
+          SkillSelector(selected: sessions.skill, onChanged: sessions.setSkill),
           _Summary(sessions: sessions),
           Expanded(child: _buildList(context, sessions, groups)),
         ],

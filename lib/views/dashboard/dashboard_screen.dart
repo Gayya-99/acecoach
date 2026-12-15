@@ -1,0 +1,409 @@
+import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+
+import '../../controllers/auth_controller.dart';
+import '../../controllers/drill_controller.dart';
+import '../../controllers/session_controller.dart';
+import '../../models/drill.dart';
+import '../../models/progress_stats.dart';
+import '../../models/skill.dart';
+import '../../utils/app_theme.dart';
+import '../../widgets/drill_card.dart';
+import '../../widgets/progress_ring.dart';
+import '../../widgets/session_tile.dart';
+import '../../widgets/skill_radar_chart.dart';
+import '../../widgets/skill_widgets.dart';
+import '../../widgets/tennis_ball_logo.dart';
+import '../../widgets/week_bars.dart';
+import '../drills/drill_detail_screen.dart';
+import '../practice/session_form_screen.dart';
+
+/// Home dashboard: weekly goal, streak, this week's minutes, skill balance,
+/// a suggested next drill and the latest sessions.
+class DashboardScreen extends StatelessWidget {
+  const DashboardScreen({super.key, required this.onOpenTab});
+
+  /// Lets "See all" buttons switch to another tab of the home screen.
+  final ValueChanged<int> onOpenTab;
+
+  /// Weekly practice goal in minutes, based on the player's level.
+  static int weeklyGoal(Level level) => switch (level) {
+        Level.beginner => 90,
+        Level.intermediate => 150,
+        Level.advanced => 240,
+      };
+
+  @override
+  Widget build(BuildContext context) {
+    final profile = context.watch<AuthController>().profile;
+    final sessions = context.watch<SessionController>();
+    final drills = context.watch<DrillController>();
+    final stats = ProgressStats(sessions.items);
+    final level = profile?.level ?? Level.beginner;
+    final goal = weeklyGoal(level);
+    final focus = stats.weakestSkill;
+    final suggestion = _suggestDrill(drills, focus, level);
+    final recent = sessions.filteredRecent(3);
+
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final wide = constraints.maxWidth >= 600;
+        final weekCard = _WeekGoalCard(stats: stats, goal: goal);
+        final streakCard = _StreakCard(stats: stats);
+        final barsCard = _Panel(
+          title: 'This week',
+          trailing: Text('${stats.weekMinutes} min', style: Theme.of(context).textTheme.titleMedium),
+          child: WeekBars(minutes: stats.dayMinutes, todayIndex: stats.today.weekday - 1),
+        );
+        final radarCard = _Panel(
+          title: 'Skill balance',
+          subtitle: 'Minutes per skill, last 30 days',
+          child: Center(child: SkillRadarChart(minutes: stats.skillMinutes30)),
+        );
+
+        return ListView(
+          padding: const EdgeInsets.fromLTRB(16, 4, 16, 32),
+          children: [
+            _Greeting(name: profile?.firstName ?? '', level: level),
+            const SizedBox(height: 16),
+            if (wide)
+              IntrinsicHeight(
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Expanded(flex: 3, child: weekCard),
+                    const SizedBox(width: 12),
+                    Expanded(flex: 2, child: streakCard),
+                  ],
+                ),
+              )
+            else ...[
+              weekCard,
+              const SizedBox(height: 12),
+              streakCard,
+            ],
+            const SizedBox(height: 12),
+            _FocusCard(skill: focus, drill: suggestion),
+            const SizedBox(height: 12),
+            if (wide)
+              IntrinsicHeight(
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Expanded(child: barsCard),
+                    const SizedBox(width: 12),
+                    Expanded(child: radarCard),
+                  ],
+                ),
+              )
+            else ...[
+              barsCard,
+              const SizedBox(height: 12),
+              radarCard,
+            ],
+            const SizedBox(height: 20),
+            Row(
+              children: [
+                Expanded(child: Text('Recent practice', style: Theme.of(context).textTheme.titleLarge)),
+                TextButton(onPressed: () => onOpenTab(2), child: const Text('See all')),
+              ],
+            ),
+            const SizedBox(height: 4),
+            if (recent.isEmpty)
+              Card(
+                child: Padding(
+                  padding: const EdgeInsets.all(16),
+                  child: Column(
+                    children: [
+                      const Text('No sessions yet. Log your first practice to see your progress here.',
+                          textAlign: TextAlign.center),
+                      const SizedBox(height: 12),
+                      FilledButton.icon(
+                        onPressed: () => Navigator.of(context).push(
+                          MaterialPageRoute(builder: (_) => const SessionFormScreen()),
+                        ),
+                        icon: const Icon(Icons.add),
+                        label: const Text('Log practice'),
+                      ),
+                    ],
+                  ),
+                ),
+              )
+            else
+              for (final s in recent)
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 8),
+                  child: SessionTile(
+                    session: s,
+                    pendingSync: sessions.pendingIds.contains(s.id),
+                    onTap: () => Navigator.of(context).push(
+                      MaterialPageRoute(builder: (_) => SessionFormScreen(session: s)),
+                    ),
+                  ),
+                ),
+          ],
+        );
+      },
+    );
+  }
+
+  /// A drill for the least-practised skill, at the player's level if possible.
+  static Drill? _suggestDrill(DrillController drills, Skill skill, Level level) {
+    final options = drills.forSkill(skill);
+    if (options.isEmpty) return null;
+    return options.firstWhere((d) => d.level == level, orElse: () => options.first);
+  }
+}
+
+class _Greeting extends StatelessWidget {
+  const _Greeting({required this.name, required this.level});
+
+  final String name;
+  final Level level;
+
+  @override
+  Widget build(BuildContext context) {
+    final hour = DateTime.now().hour;
+    final hello = hour < 12 ? 'Good morning' : (hour < 17 ? 'Good afternoon' : 'Good evening');
+    return Container(
+      padding: const EdgeInsets.fromLTRB(20, 20, 12, 20),
+      decoration: BoxDecoration(
+        gradient: AppTheme.heroGradient,
+        borderRadius: BorderRadius.circular(22),
+        boxShadow: [
+          BoxShadow(color: AppTheme.emerald.withValues(alpha: 0.25), blurRadius: 18, offset: const Offset(0, 8)),
+        ],
+      ),
+      child: Row(
+        children: [
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  '$hello${name.isEmpty ? '' : ', $name'}',
+                  style: const TextStyle(color: Colors.white, fontSize: 24, fontWeight: FontWeight.w800),
+                ),
+                const SizedBox(height: 6),
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                  decoration: BoxDecoration(
+                    color: AppTheme.ballYellow,
+                    borderRadius: BorderRadius.circular(20),
+                  ),
+                  child: Text(
+                    '${level.label.toUpperCase()} PLAYER',
+                    style: const TextStyle(color: AppTheme.navy, fontSize: 12, fontWeight: FontWeight.w800, letterSpacing: 1),
+                  ),
+                ),
+                const SizedBox(height: 8),
+                Text(
+                  'Every session builds your game.',
+                  style: TextStyle(color: Colors.white.withValues(alpha: 0.85)),
+                ),
+              ],
+            ),
+          ),
+          const TennisBallLogo(size: 64),
+        ],
+      ),
+    );
+  }
+}
+
+class _WeekGoalCard extends StatelessWidget {
+  const _WeekGoalCard({required this.stats, required this.goal});
+
+  final ProgressStats stats;
+  final int goal;
+
+  @override
+  Widget build(BuildContext context) {
+    final text = Theme.of(context).textTheme;
+    final scheme = Theme.of(context).colorScheme;
+    final progress = stats.weekMinutes / goal;
+    final left = goal - stats.weekMinutes;
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Row(
+          children: [
+            ProgressRing(
+              progress: progress,
+              size: 104,
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text('${(progress * 100).clamp(0, 999).round()}%', style: text.titleLarge?.copyWith(fontWeight: FontWeight.w700)),
+                  Text('of goal', style: text.labelSmall),
+                ],
+              ),
+            ),
+            const SizedBox(width: 16),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text('Weekly goal', style: text.titleMedium),
+                  const SizedBox(height: 4),
+                  Text('${stats.weekMinutes} / $goal min', style: text.headlineSmall?.copyWith(fontWeight: FontWeight.w700)),
+                  const SizedBox(height: 4),
+                  Text(
+                    left > 0 ? '$left min to go this week' : 'Goal reached. Great work!',
+                    style: text.bodyMedium?.copyWith(color: left > 0 ? scheme.onSurfaceVariant : scheme.primary),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _StreakCard extends StatelessWidget {
+  const _StreakCard({required this.stats});
+
+  final ProgressStats stats;
+
+  @override
+  Widget build(BuildContext context) {
+    final text = Theme.of(context).textTheme;
+    final scheme = Theme.of(context).colorScheme;
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Row(
+          children: [
+            Expanded(
+              child: _Stat(
+                icon: Icons.local_fire_department,
+                color: const Color(0xFFEF6C00),
+                value: '${stats.streakDays}',
+                label: 'day streak',
+              ),
+            ),
+            Container(width: 1, height: 48, color: scheme.outlineVariant),
+            Expanded(
+              child: _Stat(
+                icon: Icons.event_available,
+                color: scheme.primary,
+                value: '${stats.weekSessions}',
+                label: stats.weekSessions == 1 ? 'session this week' : 'sessions this week',
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _Stat extends StatelessWidget {
+  const _Stat({required this.icon, required this.color, required this.value, required this.label});
+
+  final IconData icon;
+  final Color color;
+  final String value;
+  final String label;
+
+  @override
+  Widget build(BuildContext context) {
+    final text = Theme.of(context).textTheme;
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Icon(icon, color: color, size: 28),
+        const SizedBox(height: 4),
+        Text(value, style: text.headlineSmall?.copyWith(fontWeight: FontWeight.w700)),
+        Text(label, style: text.labelMedium, textAlign: TextAlign.center),
+      ],
+    );
+  }
+}
+
+class _FocusCard extends StatelessWidget {
+  const _FocusCard({required this.skill, required this.drill});
+
+  final Skill skill;
+  final Drill? drill;
+
+  @override
+  Widget build(BuildContext context) {
+    final text = Theme.of(context).textTheme;
+    return Card(
+      color: skill.color.withValues(alpha: 0.10),
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                SkillIcon.skill(skill, size: 36),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Text('Suggested focus: ${skill.label}', style: text.titleMedium?.copyWith(fontWeight: FontWeight.w700)),
+                ),
+              ],
+            ),
+            const SizedBox(height: 6),
+            Text('You have practised ${skill.label.toLowerCase()} the least in the last 30 days. Try this drill next:'),
+            const SizedBox(height: 12),
+            if (drill != null)
+              DrillCard(
+                drill: drill!,
+                onTap: () => Navigator.of(context).push(
+                  MaterialPageRoute(builder: (_) => DrillDetailScreen(drillId: drill!.id)),
+                ),
+              )
+            else
+              const Text('Connect to the internet once to download the drill library.'),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _Panel extends StatelessWidget {
+  const _Panel({required this.title, required this.child, this.subtitle, this.trailing});
+
+  final String title;
+  final String? subtitle;
+  final Widget? trailing;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final text = Theme.of(context).textTheme;
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(title, style: text.titleMedium?.copyWith(fontWeight: FontWeight.w700)),
+                      if (subtitle != null)
+                        Text(subtitle!, style: text.bodySmall?.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant)),
+                    ],
+                  ),
+                ),
+                if (trailing != null) trailing!,
+              ],
+            ),
+            const SizedBox(height: 12),
+            child,
+          ],
+        ),
+      ),
+    );
+  }
+}
