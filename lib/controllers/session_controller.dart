@@ -99,6 +99,16 @@ class SessionController extends UserDataController<PracticeSession> {
     return map;
   }
 
+  /// The newest [count] sessions, ignoring the filters (for the dashboard).
+  List<PracticeSession> filteredRecent(int count) {
+    final list = items.where((s) => !_hiddenIds.contains(s.id)).toList()
+      ..sort((a, b) {
+        final byDate = b.sessionDate.compareTo(a.sessionDate);
+        return byDate != 0 ? byDate : b.createdAt.compareTo(a.createdAt);
+      });
+    return list.take(count).toList();
+  }
+
   int get filteredMinutes => filtered.fold(0, (sum, s) => sum + s.durationMins);
 
   PracticeSession? byId(String id) {
