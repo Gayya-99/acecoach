@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../utils/app_images.dart';
 import '../utils/app_theme.dart';
 import 'tennis_ball_logo.dart';
 
@@ -12,14 +13,31 @@ class AuthBackground extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      decoration: const BoxDecoration(gradient: AppTheme.heroGradient),
-      child: Stack(
-        children: [
-          Positioned.fill(child: CustomPaint(painter: _CourtLinesPainter())),
-          child,
-        ],
-      ),
+    return Stack(
+      children: [
+        // Photo at the back, then the brand gradient over it (semi-transparent)
+        // so the logo and text stay readable, then the court lines.
+        Positioned.fill(
+          child: Image.asset(AppImages.racketGrass, fit: BoxFit.cover, excludeFromSemantics: true),
+        ),
+        Positioned.fill(
+          child: DecoratedBox(
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                begin: Alignment.topCenter,
+                end: Alignment.bottomCenter,
+                colors: [
+                  AppTheme.navy.withValues(alpha: 0.92),
+                  const Color(0xFF0B5D4B).withValues(alpha: 0.80),
+                  AppTheme.emerald.withValues(alpha: 0.70),
+                ],
+              ),
+            ),
+          ),
+        ),
+        Positioned.fill(child: CustomPaint(painter: _CourtLinesPainter())),
+        child,
+      ],
     );
   }
 }

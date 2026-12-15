@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 
 import '../../controllers/plan_controller.dart';
 import '../../models/training_plan.dart';
+import '../../utils/app_images.dart';
 import '../../widgets/plan_card.dart';
 import '../../widgets/skill_widgets.dart';
 import 'plan_detail_screen.dart';
@@ -47,6 +48,7 @@ class PlanListScreen extends StatelessWidget {
     if (plans.isEmpty) {
       return EmptyState(
         icon: Icons.calendar_month_outlined,
+        image: AppImages.courtDoubles,
         title: 'No training plans yet',
         message: 'Make a weekly plan, add drills to each day and tick them off as you train.',
         action: FilledButton.icon(

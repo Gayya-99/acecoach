@@ -4,6 +4,8 @@ import 'package:provider/provider.dart';
 import '../controllers/auth_controller.dart';
 import '../controllers/theme_controller.dart';
 import '../models/skill.dart';
+import '../utils/app_images.dart';
+import '../utils/app_theme.dart';
 import '../utils/date_util.dart';
 import '../utils/validators.dart';
 import '../widgets/form_widgets.dart';
@@ -37,14 +39,53 @@ class ProfileScreen extends StatelessWidget {
           const SizedBox(height: 12),
         ],
         Card(
+          clipBehavior: Clip.antiAlias,
           child: Padding(
-            padding: const EdgeInsets.all(20),
+            padding: const EdgeInsets.only(bottom: 20),
             child: Column(
               children: [
-                CircleAvatar(
-                  radius: 40,
-                  backgroundColor: scheme.primaryContainer,
-                  child: Text(initials, style: text.headlineSmall?.copyWith(color: scheme.onPrimaryContainer)),
+                // Cover photo with the avatar overlapping its bottom edge.
+                SizedBox(
+                  height: 170,
+                  child: Stack(
+                    clipBehavior: Clip.none,
+                    children: [
+                      Positioned.fill(
+                        bottom: 44,
+                        child: Image.asset(
+                          AppImages.racketGrass,
+                          fit: BoxFit.cover,
+                          alignment: const Alignment(0, -0.1), // racket and ball in view
+                          excludeFromSemantics: true,
+                        ),
+                      ),
+                      Positioned.fill(
+                        bottom: 44,
+                        child: DecoratedBox(
+                          decoration: BoxDecoration(
+                            gradient: LinearGradient(
+                              begin: Alignment.topCenter,
+                              end: Alignment.bottomCenter,
+                              colors: [Colors.transparent, AppTheme.navy.withValues(alpha: 0.55)],
+                            ),
+                          ),
+                        ),
+                      ),
+                      Align(
+                        alignment: Alignment.bottomCenter,
+                        child: Container(
+                          padding: const EdgeInsets.all(4),
+                          decoration: BoxDecoration(color: scheme.surfaceContainerLow, shape: BoxShape.circle),
+                          child: CircleAvatar(
+                            radius: 40,
+                            backgroundColor: AppTheme.emerald,
+                            child: Text(initials,
+                                style: text.headlineSmall?.copyWith(color: Colors.white, fontWeight: FontWeight.w800)),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
                 const SizedBox(height: 12),
                 Text(profile.name, style: text.titleLarge, textAlign: TextAlign.center),
