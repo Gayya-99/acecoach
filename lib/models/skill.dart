@@ -3,11 +3,11 @@ import 'package:flutter/material.dart';
 /// The five tennis skills AceCoach teaches. Each skill has its own label,
 /// icon and colour, used the same way on every screen.
 enum Skill {
-  serve('Serve', Icons.sports_tennis, Color(0xFF2E7D32)),
-  forehand('Forehand', Icons.east, Color(0xFF1565C0)),
-  backhand('Backhand', Icons.west, Color(0xFF6A1B9A)),
-  volley('Volley', Icons.back_hand, Color(0xFFEF6C00)),
-  footwork('Footwork', Icons.directions_run, Color(0xFFC62828));
+  serve('Serve', Icons.sports_tennis, Color(0xFF7C3AED)),
+  forehand('Forehand', Icons.east, Color(0xFF2563EB)),
+  backhand('Backhand', Icons.west, Color(0xFFDB2777)),
+  volley('Volley', Icons.back_hand, Color(0xFFEA580C)),
+  footwork('Footwork', Icons.directions_run, Color(0xFF0891B2));
 
   const Skill(this.label, this.icon, this.color);
 
@@ -34,12 +34,12 @@ enum Level {
 
 /// Quiz topics: the rules of tennis plus each skill.
 enum QuizTopic {
-  rules('Rules', Icons.gavel, Color(0xFF37474F)),
-  serve('Serve', Icons.sports_tennis, Color(0xFF2E7D32)),
-  forehand('Forehand', Icons.east, Color(0xFF1565C0)),
-  backhand('Backhand', Icons.west, Color(0xFF6A1B9A)),
-  volley('Volley', Icons.back_hand, Color(0xFFEF6C00)),
-  footwork('Footwork', Icons.directions_run, Color(0xFFC62828));
+  rules('Rules', Icons.gavel, Color(0xFF475569)),
+  serve('Serve', Icons.sports_tennis, Color(0xFF7C3AED)),
+  forehand('Forehand', Icons.east, Color(0xFF2563EB)),
+  backhand('Backhand', Icons.west, Color(0xFFDB2777)),
+  volley('Volley', Icons.back_hand, Color(0xFFEA580C)),
+  footwork('Footwork', Icons.directions_run, Color(0xFF0891B2));
 
   const QuizTopic(this.label, this.icon, this.color);
 

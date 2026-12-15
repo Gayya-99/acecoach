@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../controllers/auth_controller.dart';
+import '../controllers/theme_controller.dart';
 import '../models/skill.dart';
 import '../utils/date_util.dart';
 import '../utils/validators.dart';
@@ -60,6 +61,8 @@ class ProfileScreen extends StatelessWidget {
             ),
           ),
         ),
+        const SizedBox(height: 16),
+        const _AppearanceCard(),
         const SizedBox(height: 16),
         Card(
           child: Column(
@@ -169,6 +172,38 @@ class _EditProfileSheetState extends State<_EditProfileSheet> {
               onPressed: () {
                 if (_formKey.currentState!.validate()) Navigator.pop(context, (_name.text.trim(), _level));
               },
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Light / dark / system switch. Saved on this device.
+class _AppearanceCard extends StatelessWidget {
+  const _AppearanceCard();
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = context.watch<ThemeController>();
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(16, 14, 16, 16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text('Appearance', style: Theme.of(context).textTheme.titleMedium),
+            const SizedBox(height: 10),
+            SegmentedButton<ThemeMode>(
+              segments: const [
+                ButtonSegment(value: ThemeMode.light, icon: Icon(Icons.light_mode_outlined), label: Text('Light')),
+                ButtonSegment(value: ThemeMode.dark, icon: Icon(Icons.dark_mode_outlined), label: Text('Dark')),
+                ButtonSegment(value: ThemeMode.system, icon: Icon(Icons.phone_android), label: Text('System')),
+              ],
+              selected: {theme.mode},
+              showSelectedIcon: false,
+              onSelectionChanged: (s) => theme.setMode(s.first),
             ),
           ],
         ),
